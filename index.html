@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join the Squad — Center of Void</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init('xO3700-Tnh6kg1TLI');</script>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --accent: #e63946;
+    --accent-dim: rgba(230,57,70,0.15);
+    --glass: rgba(255,255,255,0.05);
+    --glass-border: rgba(255,255,255,0.1);
+    --text: #f0f0f0;
+    --text-muted: rgba(255,255,255,0.45);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --input-bg: rgba(255,255,255,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(230,57,70,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(230,57,70,0.05) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0; opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px; pointer-events: none; z-index: 0;
+  }
+
+  .container {
+    max-width: 780px; margin: 0 auto;
+    padding: 60px 24px 100px;
+    position: relative; z-index: 1;
+  }
+
+  .header { text-align: center; margin-bottom: 56px; animation: fadeDown 0.7s ease both; }
+
+  .header-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .header-eyebrow::before, .header-eyebrow::after {
+    content: ''; width: 40px; height: 1px; background: var(--accent); opacity: 0.5;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 8vw, 72px); font-weight: 800;
+    color: var(--accent); line-height: 1; letter-spacing: -0.02em;
+    text-shadow: 0 0 60px rgba(230,57,70,0.3); margin-bottom: 14px;
+  }
+
+  .header p { color: var(--text-muted); font-size: 15px; font-weight: 300; }
+
+  #progress-bar-wrap {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 3px; background: rgba(255,255,255,0.05); z-index: 999; display: none;
+  }
+  #progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), #ff6b7a);
+    transition: width 0.3s ease; box-shadow: 0 0 12px var(--accent);
+  }
+
+  .card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: var(--radius); padding: 32px; margin-bottom: 20px;
+    animation: fadeUp 0.6s ease both;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    transition: border-color 0.3s;
+  }
+  .card:hover { border-color: rgba(255,255,255,0.16); }
+  .card:nth-child(1) { animation-delay:.05s }
+  .card:nth-child(2) { animation-delay:.10s }
+  .card:nth-child(3) { animation-delay:.15s }
+  .card:nth-child(4) { animation-delay:.20s }
+  .card:nth-child(5) { animation-delay:.25s }
+  .card:nth-child(6) { animation-delay:.30s }
+  .card:nth-child(7) { animation-delay:.35s }
+  .card:nth-child(8) { animation-delay:.40s }
+
+  .card.login-card {
+    border-color: rgba(230,57,70,0.25);
+    background: rgba(230,57,70,0.04);
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+  }
+  .card-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(230,57,70,0.3), transparent);
+  }
+
+  .card-subtitle {
+    font-size: 12px; color: var(--text-muted);
+    margin-top: -16px; margin-bottom: 20px; line-height: 1.7;
+  }
+  .card-subtitle strong { color: rgba(255,255,255,0.6); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--text-muted); transition: color 0.2s;
+  }
+  .field:focus-within label { color: var(--accent); }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="password"],
+  textarea, select {
+    background: var(--input-bg); border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 12px 16px;
+    outline: none; transition: border-color .25s, background .25s, box-shadow .25s;
+    width: 100%; -webkit-appearance: none;
+  }
+  input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 0.7; }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent); background: rgba(230,57,70,0.04);
+    box-shadow: 0 0 0 3px rgba(230,57,70,0.12);
+  }
+  input.error, textarea.error, select.error {
+    border-color: #ff4444; box-shadow: 0 0 0 3px rgba(255,68,68,0.15);
+  }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    padding-right: 40px; cursor: pointer;
+  }
+  select option { background: #1a1a1a; color: var(--text); }
+
+  .optional-tag {
+    font-size: 10px; color: var(--text-muted); background: rgba(255,255,255,0.06);
+    border-radius: 4px; padding: 2px 6px; vertical-align: middle;
+    margin-left: 6px; text-transform: none; letter-spacing: 0; font-weight: 400;
+  }
+
+  .pw-wrap { position: relative; }
+  .pw-toggle {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted); font-size: 16px; padding: 0; line-height: 1;
+    transition: color .2s;
+  }
+  .pw-toggle:hover { color: var(--accent); }
+
+  .pw-strength-bar {
+    height: 3px; border-radius: 2px;
+    background: rgba(255,255,255,0.08); margin-top: 6px; overflow: hidden;
+  }
+  .pw-strength-fill { height: 100%; width: 0%; border-radius: 2px; transition: width .3s, background .3s; }
+  .pw-hint { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+
+  .file-upload-area {
+    border: 1px dashed rgba(255,255,255,0.15); border-radius: var(--radius-sm);
+    padding: 28px 20px; text-align: center; cursor: pointer;
+    transition: all .25s; position: relative; overflow: hidden; background: var(--input-bg);
+  }
+  .file-upload-area:hover, .file-upload-area.dragover {
+    border-color: var(--accent); background: var(--accent-dim);
+  }
+  .file-upload-area input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .file-upload-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+  .file-upload-label { font-size: 13px; color: var(--text-muted); }
+  .file-upload-label span { color: var(--accent); font-weight: 500; }
+
+  .file-preview {
+    margin-top: 10px; display: none; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--text-muted);
+    padding: 8px 12px; background: rgba(255,255,255,0.04); border-radius: 8px;
+  }
+  .file-preview.visible { display: flex; }
+  .file-preview img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+
+  .multi-input-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+  @media (max-width: 600px) { .multi-input-grid { grid-template-columns: 1fr 1fr; } }
+  .multi-input-grid input { font-size: 13px; padding: 10px 12px; }
+
+  .error-msg { font-size: 11px; color: #ff6666; margin-top: 4px; display: none; }
+
+  .alert {
+    padding: 14px 18px; border-radius: 10px; font-size: 13px;
+    margin-bottom: 16px; display: none; align-items: center; gap: 10px;
+  }
+  .alert.error {
+    background: rgba(255,68,68,0.1); border: 1px solid rgba(255,68,68,0.25);
+    color: #ff8888; display: flex;
+  }
+
+  .submit-btn {
+    width: 100%; padding: 18px 32px;
+    background: var(--accent); color: #fff; border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+    transition: all .25s;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    position: relative; overflow: hidden; margin-top: 8px;
+  }
+  .submit-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+    opacity: 0; transition: opacity .25s;
+  }
+  .submit-btn:hover:not(:disabled) {
+    background: #ff4d5a; transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(230,57,70,0.4);
+  }
+  .submit-btn:hover:not(:disabled)::before { opacity: 1; }
+  .submit-btn:active:not(:disabled) { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+    border-radius: 50%; animation: spin .7s linear infinite; display: none;
+  }
+  .submit-btn.loading .spinner { display: block; }
+  .submit-btn.loading .btn-text { opacity: 0.7; }
+
+  /* SUCCESS SCREEN */
+  #success-screen {
+    display: none; text-align: center;
+    animation: fadeUp 0.7s ease both; padding: 20px 0;
+  }
+
+  .success-emoji-burst {
+    font-size: 80px; display: block; margin-bottom: 28px;
+    animation: bounce 0.9s ease infinite alternate;
+  }
+
+  .success-card {
+    background: var(--glass);
+    border: 1px solid rgba(230,57,70,0.25);
+    border-radius: var(--radius); padding: 44px 36px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 80px rgba(230,57,70,0.1);
+    position: relative; overflow: hidden;
+  }
+  .success-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .success-card::after {
+    content: '👑'; position: absolute; top: -10px; right: 24px;
+    font-size: 52px; opacity: 0.12;
+  }
+
+  .success-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 5vw, 36px); font-weight: 800;
+    color: var(--accent); margin-bottom: 6px; line-height: 1.2;
+  }
+  .success-subtitle {
+    font-size: 12px; color: var(--text-muted);
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 32px;
+  }
+  .success-divider {
+    width: 60px; height: 2px; margin: 0 auto 32px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .msg-block {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px; padding: 22px 26px; margin-bottom: 16px; text-align: left;
+  }
+  .msg-block-lang {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .msg-block-lang::after { content: ''; flex: 1; height: 1px; background: rgba(230,57,70,0.2); }
+
+  .msg-en, .msg-bn {
+    font-size: 14.5px; line-height: 1.95; color: rgba(255,255,255,0.82);
+  }
+  .msg-bn { font-size: 15px; line-height: 2.1; }
+
+  .hl { color: var(--accent); font-weight: 700; }
+  .hl-w { color: #fff; font-weight: 600; }
+
+  .fun-note {
+    margin-top: 28px; padding: 16px 20px;
+    background: rgba(230,57,70,0.06); border: 1px solid rgba(230,57,70,0.15);
+    border-radius: 10px; font-size: 12.5px; color: var(--text-muted); line-height: 1.7;
+  }
+  .fun-note span { color: var(--accent); font-weight: 600; }
+
+  @media (max-width: 500px) {
+    .success-card { padding: 28px 20px; }
+    .msg-block { padding: 16px 18px; }
+  }
+
+  footer {
+    text-align: center; padding: 32px 0 0;
+    color: var(--text-muted); font-size: 12px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    position: relative; z-index: 1;
+  }
+  footer::before {
+    content: ''; display: block; width: 60px; height: 1px;
+    background: rgba(255,255,255,0.1); margin: 0 auto 16px;
+  }
+
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:translateY(0)} }
+  @keyframes spin     { to{transform:rotate(360deg)} }
+  @keyframes bounce   { from{transform:translateY(0) rotate(-5deg)} to{transform:translateY(-14px) rotate(5deg)} }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+<div class="container">
+
+  <div class="header">
+    <div class="header-eyebrow">Center of Void</div>
+    <h1>Join the Squad</h1>
+    <p>Think you got what it takes? Fill this out. Master Kaizo will decide your fate. 😈</p>
+  </div>
+
+  <div class="alert" id="main-alert"></div>
+
+  <form id="squad-form" novalidate>
+
+    <!-- Identity -->
+    <div class="card">
+      <div class="card-title">Identity</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="fullName">Full Name <span style="color:var(--accent)">*</span></label>
+          <input type="text" id="fullName" placeholder="e.g. Aryan Hossain" autocomplete="name">
+          <span class="error-msg" id="err-fullName">Full name is required.</span>
+        </div>
+        <div class="field">
+          <label for="nickname">Nickname / Display Name</label>
+          <input type="text" id="nickname" placeholder="e.g. void_aryan">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="role">Role <span style="color:var(--accent)">*</span></label>
+          <input type="text" id="role" placeholder="e.g. Designer, Dev, Photographer">
+          <span class="error-msg" id="err-role">Role is required.</span>
+        </div>
+        <div class="field">
+          <label for="location">Location</label>
+          <input type="text" id="location" placeholder="e.g. Dhaka, Bangladesh">
+        </div>
+      </div>
+      <div class="field">
+        <label for="bio">Short Bio <span style="color:var(--accent)">*</span></label>
+        <textarea id="bio" placeholder="Tell the squad who you are in a few sentences..."></textarea>
+        <span class="error-msg" id="err-bio">Bio is required.</span>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="card">
+      <div class="card-title">Status</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="status">Current Status</label>
+          <select id="status">
+            <option value="student">Student</option>
+            <option value="working">Working</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="statusDetail">Status Detail</label>
+          <input type="text" id="statusDetail" placeholder="e.g. Student @ BUET">
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="card">
+      <div class="card-title">Contact</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="email">Email <span style="color:var(--accent)">*</span></label>
+          <input type="email" id="email" placeholder="you@gmail.com" autocomplete="email">
+          <span class="error-msg" id="err-email">Valid email is required.</span>
+        </div>
+        <div class="field">
+          <label for="whatsapp">WhatsApp Number</label>
+          <input type="tel" id="whatsapp" placeholder="+8801XXXXXXXXX">
+        </div>
+      </div>
+    </div>
+
+    <!-- Socials -->
+    <div class="card">
+      <div class="card-title">Socials</div>
+      <div class="field">
+        <label for="facebook">Facebook Profile URL</label>
+        <input type="url" id="facebook" placeholder="https://facebook.com/yourprofile">
+      </div>
+      <div class="field">
+        <label for="instagram">Instagram Profile URL</label>
+        <input type="url" id="instagram" placeholder="https://instagram.com/yourhandle">
+      </div>
+      <div class="field">
+        <label for="github">GitHub Profile URL <span class="optional-tag">Optional</span></label>
+        <input type="url" id="github" placeholder="https://github.com/yourusername">
+      </div>
+    </div>
+
+    <!-- Skills & Hobbies -->
+    <div class="card">
+      <div class="card-title">Skills & Hobbies</div>
+      <div class="field" style="margin-bottom:20px">
+        <label>Skills <span style="font-size:10px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text-muted)">(up to 5)</span></label>
+        <div class="multi-input-grid">
+          <input type="text" class="skill-input" placeholder="Skill 1">
+          <input type="text" class="skill-input" placeholder="Skill 2">
+          <input type="text" class="skill-input" placeholder="Skill 3">
+          <input type="text" class="skill-input" placeholder="Skill 4">
+          <input type="text" class="skill-input" placeholder="Skill 5">
+        </div>
+      </div>
+      <div class="field">
+        <label>Hobbies <span style="font-size:10px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text-muted)">(up to 5)</span></label>
+        <div class="multi-input-grid">
+          <input type="text" class="hobby-input" placeholder="🎮 Gaming">
+          <input type="text" class="hobby-input" placeholder="📸 Photography">
+          <input type="text" class="hobby-input" placeholder="Hobby 3">
+          <input type="text" class="hobby-input" placeholder="Hobby 4">
+          <input type="text" class="hobby-input" placeholder="Hobby 5">
+        </div>
+      </div>
+    </div>
+
+    <!-- Extras -->
+    <div class="card">
+      <div class="card-title">Extras</div>
+      <div class="field">
+        <label for="genshinUID">Genshin Impact UID <span class="optional-tag">Optional</span></label>
+        <input type="text" id="genshinUID" placeholder="e.g. 811234567">
+      </div>
+    </div>
+
+    <!-- Photos -->
+    <div class="card">
+      <div class="card-title">Photos</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Profile Photo</label>
+          <div class="file-upload-area" id="avatar-drop">
+            <input type="file" id="avatarFile" accept="image/*">
+            <span class="file-upload-icon">🖼</span>
+            <div class="file-upload-label"><span>Click or drag</span> to upload avatar</div>
+          </div>
+          <div class="file-preview" id="avatar-preview">
+            <img id="avatar-thumb" src="" alt="">
+            <span id="avatar-name"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Cover Photo</label>
+          <div class="file-upload-area" id="cover-drop">
+            <input type="file" id="coverFile" accept="image/*">
+            <span class="file-upload-icon">🌄</span>
+            <div class="file-upload-label"><span>Click or drag</span> to upload cover</div>
+          </div>
+          <div class="file-preview" id="cover-preview">
+            <img id="cover-thumb" src="" alt="">
+            <span id="cover-name"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Credentials -->
+    <div class="card login-card">
+      <div class="card-title">🔐 Login Credentials</div>
+      <p class="card-subtitle">
+        Stored <strong>separately in the database</strong> — not included in your team config.<br>
+        Pick something you'll actually remember. Unlike your ex's birthday. 💀
+      </p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="loginId">Login ID / Username <span style="color:var(--accent)">*</span></label>
+          <input type="text" id="loginId" placeholder="e.g. void_aryan" autocomplete="username">
+          <span class="error-msg" id="err-loginId">Login ID is required.</span>
+        </div>
+        <div class="field">
+          <label for="loginEmail">Login Email <span style="color:var(--accent)">*</span></label>
+          <input type="email" id="loginEmail" placeholder="you@gmail.com">
+          <span class="error-msg" id="err-loginEmail">Valid email is required.</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="loginPassword">Password <span style="color:var(--accent)">*</span></label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPassword" placeholder="Min. 8 characters" autocomplete="new-password">
+            <button type="button" class="pw-toggle" id="toggle1">👁</button>
+          </div>
+          <div class="pw-strength-bar"><div class="pw-strength-fill" id="pw-fill"></div></div>
+          <div class="pw-hint" id="pw-hint">Enter a password</div>
+          <span class="error-msg" id="err-loginPassword">Password must be at least 8 characters.</span>
+        </div>
+        <div class="field">
+          <label for="loginPasswordConfirm">Confirm Password <span style="color:var(--accent)">*</span></label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPasswordConfirm" placeholder="Repeat password" autocomplete="new-password">
+            <button type="button" class="pw-toggle" id="toggle2">👁</button>
+          </div>
+          <span class="error-msg" id="err-loginPasswordConfirm">Passwords do not match.</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submit-btn">
+      <div class="spinner"></div>
+      <span class="btn-text">Submit Application 🚀</span>
+    </button>
+
+  </form>
+
+<!-- SUCCESS SCREEN -->
+<div id="success-screen">
+  <span class="success-emoji-burst">🎉</span>
+  <div class="success-card">
+    <div class="success-title">Ayo, Application Received Bruh!</div>
+    <div class="success-subtitle">Center of Void — Sigma Member Registration</div>
+    <div class="success-divider"></div>
+
+    <div class="msg-block">
+      <div class="msg-block-lang">🇬🇧 English</div>
+      <div class="msg-en">
+        Okay okay okay — chill bruh, we see you. 👀<br><br>
+
+        Your application has been <span class="hl">successfully submitted</span> to the legendary,
+        sleep-deprived, tea-powered entity known as <span class="hl-w">Master Kaizo</span>. 🧠☕<br><br>
+
+        He is currently reviewing your profile with 100% focus…<br>
+        (which is rare, so congratulations.) 💀<br><br>
+
+        This may take <span class="hl">up to 24 hours</span> — or until he stops procrastinating.
+        Whichever happens first. 🫡<br><br>
+
+        If you are <span class="hl">deemed worthy</span>, you will be added to the squad.<br>
+        If not… your application will mysteriously disappear from existence. 🗿<br><br>
+
+        Also important: this is a <strong>sigma-only zone</strong>.<br>
+        So yeah… <span class="hl">you must be single</span>. We all are. Stay strong. 😔🤝<br><br>
+
+        <strong>No pressure though. Good luck, soldier… bruh.</strong> 🫡
+      </div>
+    </div>
+
+    <div class="msg-block">
+      <div class="msg-block-lang">🇧🇩 বাংলা</div>
+      <div class="msg-bn">
+        ভাই, রিল্যাক্স করো… আমরা তোমাকে দেখছি ব্রুহ 👀<br><br>
+
+        তোমার আবেদন <span class="hl">সফলভাবে পাঠানো হয়েছে</span> আমাদের লেজেন্ডারি,
+        ঘুম-বঞ্চিত, চা-চালিত <span class="hl-w">মাস্টার কাইজো</span>-এর কাছে। ☕🧠<br><br>
+
+        তিনি এখন তোমার প্রোফাইল এমনভাবে দেখছেন যেন…<br>
+        এটা তার আজকের একমাত্র কাজ। (যদিও আসলে না 💀)<br><br>
+
+        সিদ্ধান্ত আসতে পারে <span class="hl">২৪ ঘণ্টার মধ্যে</span> —<br>
+        অথবা যখন উনার আলসেমি শেষ হবে। 🫡<br><br>
+
+        যদি তুমি <span class="hl">যোগ্য</span> হও — তাহলে স্কোয়াডে স্বাগতম 🔥<br>
+        আর যদি না হও… তোমার আবেদনটা হাওয়ায় মিলিয়ে যাবে 🗿<br><br>
+
+        আর হ্যাঁ — এটা একটা <strong>সিগমা ওয়েবসাইট</strong> 😎<br>
+        তাই… <span class="hl">সিঙ্গেল হওয়া বাধ্যতামূলক</span>. আমরা সবাই তাই 🙂<br><br>
+
+        <strong>ভালো থাকো। অপেক্ষা করো… আর ব্রুহ, টেনশন নিও না।</strong> 🫡
+      </div>
+    </div>
+
+    <div class="fun-note">
+      📬 <span>Pro tip:</span> Check your email, bruh.<br>
+      If Master Kaizo messages you and you reply late…<br>
+      you might get rejected before even joining. 💀<br>
+      (Yes, this has happened. No, we won’t explain.)
+    </div>
+  </div>
+</div>
+
+  <footer>Center of Void — Member Registration</footer>
+</div>
+
+<script>
+  const CLOUD_NAME    = 'dxtffxa1r';
+  const UPLOAD_PRESET = 'dark_heros';
+  const EJS_SERVICE   = 'service_hnnrqwt';
+  const EJS_TEMPLATE  = 'template_ezfn4hh';
+
+  // Progress bar
+  const progressWrap = document.getElementById('progress-bar-wrap');
+  const progressBar  = document.getElementById('progress-bar');
+  function setProgress(val) {
+    progressWrap.style.display = 'block';
+    progressBar.style.width = val + '%';
+    if (val >= 100) setTimeout(() => { progressWrap.style.display='none'; progressBar.style.width='0%'; }, 700);
+  }
+
+  // Password toggles
+  document.getElementById('toggle1').addEventListener('click', function() {
+    const inp = document.getElementById('loginPassword');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    this.textContent = inp.type === 'password' ? '👁' : '🙈';
+  });
+  document.getElementById('toggle2').addEventListener('click', function() {
+    const inp = document.getElementById('loginPasswordConfirm');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    this.textContent = inp.type === 'password' ? '👁' : '🙈';
+  });
+
+  // Password strength
+  document.getElementById('loginPassword').addEventListener('input', function() {
+    const val = this.value;
+    const fill = document.getElementById('pw-fill');
+    const hint = document.getElementById('pw-hint');
+    let s = 0;
+    if (val.length >= 8)          s++;
+    if (/[A-Z]/.test(val))        s++;
+    if (/[0-9]/.test(val))        s++;
+    if (/[^A-Za-z0-9]/.test(val)) s++;
+    const levels = [
+      { w:'0%',   bg:'transparent', t:'Enter a password' },
+      { w:'25%',  bg:'#ff4444',     t:'Weak — try harder 😬' },
+      { w:'50%',  bg:'#ff9500',     t:'Okay-ish... add numbers?' },
+      { w:'75%',  bg:'#ffd60a',     t:'Getting there! 👍' },
+      { w:'100%', bg:'#22c55e',     t:'Strong! Master Kaizo approves ✅' },
+    ];
+    const idx = val.length === 0 ? 0 : Math.min(s + (val.length >= 8 ? 0 : -1), 4);
+    const l = levels[Math.max(0, idx)];
+    fill.style.width = l.w; fill.style.background = l.bg; hint.textContent = l.t;
+  });
+
+  // File previews
+  function setupPreview(inputId, thumbId, nameId, previewId) {
+    document.getElementById(inputId).addEventListener('change', function() {
+      const f = this.files[0]; if (!f) return;
+      document.getElementById(thumbId).src = URL.createObjectURL(f);
+      document.getElementById(nameId).textContent = f.name;
+      document.getElementById(previewId).classList.add('visible');
+    });
+  }
+  setupPreview('avatarFile','avatar-thumb','avatar-name','avatar-preview');
+  setupPreview('coverFile', 'cover-thumb', 'cover-name', 'cover-preview');
+
+  ['avatar-drop','cover-drop'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('dragover',  e => { e.preventDefault(); el.classList.add('dragover'); });
+    el.addEventListener('dragleave', ()  => el.classList.remove('dragover'));
+    el.addEventListener('drop',      e  => { e.preventDefault(); el.classList.remove('dragover'); });
+  });
+
+  // Validation
+  function showError(id, msg) {
+    const el = document.getElementById('err-'+id);
+    const inp = document.getElementById(id);
+    if (el) { el.textContent = msg; el.style.display = 'block'; }
+    if (inp) inp.classList.add('error');
+  }
+  function clearErrors() {
+    document.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
+    document.querySelectorAll('.error').forEach(e => e.classList.remove('error'));
+  }
+  function v(id) { return (document.getElementById(id)?.value || '').trim(); }
+
+  function validateForm() {
+    clearErrors(); let ok = true;
+    if (!v('fullName')) { showError('fullName','Full name is required.'); ok=false; }
+    if (!v('role'))     { showError('role','Role is required.'); ok=false; }
+    if (!v('bio'))      { showError('bio','Bio is required.'); ok=false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { showError('email','Valid email is required.'); ok=false; }
+    if (!v('loginId'))  { showError('loginId','Login ID is required.'); ok=false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('loginEmail'))) { showError('loginEmail','Valid email is required.'); ok=false; }
+    if (v('loginPassword').length < 8) { showError('loginPassword','Password must be at least 8 characters.'); ok=false; }
+    if (v('loginPassword') !== v('loginPasswordConfirm')) { showError('loginPasswordConfirm','Passwords do not match.'); ok=false; }
+    return ok;
+  }
+
+  // Cloudinary upload
+  async function uploadToCloudinary(file, label) {
+    const fd = new FormData();
+    fd.append('file', file); fd.append('upload_preset', UPLOAD_PRESET);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method:'POST', body:fd });
+    if (!res.ok) { const e = await res.json(); throw new Error(`${label} upload failed: ${e.error?.message || res.statusText}`); }
+    return (await res.json()).secure_url;
+  }
+
+  // Build config JSON
+  function buildConfigJSON(data, avatarUrl, coverUrl) {
+    const skills  = data.skills.filter(Boolean);
+    const hobbies = data.hobbies.filter(Boolean);
+    const id      = 'member_' + String(Math.floor(Math.random()*90)+10);
+    const obj = {
+      id, name:data.name, nickname:data.nickname||'', role:data.role,
+      status:data.status, statusDetail:data.statusDetail||'', location:data.location||'',
+      email:data.email, whatsapp:data.whatsapp||'', facebook:data.facebook||'',
+      instagram:data.instagram||'', github:data.github||'',
+      avatar:avatarUrl||'', coverImage:coverUrl||'', bio:data.bio,
+      skills, hobbies, genshinUID:data.genshinUID||'',
+      akashaURL:data.genshinUID?`https://akasha.cv/profile/${data.genshinUID}`:'',
+      verified:true,
+    };
+    return '{\n' + Object.entries(obj).map(([k,val]) => `  ${k}: ${JSON.stringify(val)},`).join('\n') + '\n}';
+  }
+
+  // Alert
+  function showAlert(msg) {
+    const el = document.getElementById('main-alert');
+    el.className = 'alert error'; el.textContent = msg;
+    el.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+  function hideAlert() { document.getElementById('main-alert').className = 'alert'; }
+
+  // Submit
+  document.getElementById('squad-form').addEventListener('submit', async e => {
+    e.preventDefault(); hideAlert();
+
+    if (!validateForm()) {
+      showAlert('⚠️ Please fix the highlighted fields before submitting.');
+      document.querySelector('.error')?.scrollIntoView({ behavior:'smooth', block:'center' });
+      return;
+    }
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true; btn.classList.add('loading');
+    btn.querySelector('.btn-text').textContent = 'Uploading images...';
+
+    const avatarFile = document.getElementById('avatarFile').files[0];
+    const coverFile  = document.getElementById('coverFile').files[0];
+    let avatarUrl = '', coverUrl = '';
+
+    try {
+      setProgress(10);
+      if (avatarFile) { setProgress(20); avatarUrl = await uploadToCloudinary(avatarFile,'Avatar'); setProgress(50); }
+      if (coverFile)  { setProgress(60); coverUrl  = await uploadToCloudinary(coverFile,'Cover');  setProgress(80); }
+
+      btn.querySelector('.btn-text').textContent = 'Sending to Master Kaizo...';
+
+      const data = {
+        name:        v('fullName'),
+        nickname:    v('nickname'),
+        role:        v('role'),
+        bio:         v('bio'),
+        status:      document.getElementById('status').value,
+        statusDetail:v('statusDetail'),
+        location:    v('location'),
+        email:       v('email'),
+        whatsapp:    v('whatsapp'),
+        facebook:    v('facebook'),
+        instagram:   v('instagram'),
+        github:      v('github'),
+        genshinUID:  v('genshinUID'),
+        skills:      [...document.querySelectorAll('.skill-input')].map(i=>i.value.trim()),
+        hobbies:     [...document.querySelectorAll('.hobby-input')].map(i=>i.value.trim()),
+      };
+
+      const configJSON = buildConfigJSON(data, avatarUrl, coverUrl);
+
+      // Build the full message block for {{message}} variable
+      const fullMessage =
+`════ EXTRA INFO ════
+Name:         ${data.name}
+Nickname:     ${data.nickname || '—'}
+Role:         ${data.role}
+Status:       ${data.status} — ${data.statusDetail || '—'}
+Location:     ${data.location || '—'}
+Email:        ${data.email}
+WhatsApp:     ${data.whatsapp || '—'}
+Facebook:     ${data.facebook || '—'}
+Instagram:    ${data.instagram || '—'}
+GitHub:       ${data.github || '—'}
+Genshin UID:  ${data.genshinUID || '—'}
+Skills:       ${data.skills.filter(Boolean).join(', ') || '—'}
+Hobbies:      ${data.hobbies.filter(Boolean).join(', ') || '—'}
+Bio:          ${data.bio}`;
+
+      // Send via EmailJS
+      await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, {
+        member_name:    data.name,
+        member_role:    data.role,
+        member_location:data.location || '—',
+        name:           data.name,
+        email:          data.email,
+        config_json:    configJSON,
+        login_id:       v('loginId'),
+        login_email:    v('loginEmail'),
+        login_password: v('loginPassword'),
+        avatar_url:     avatarUrl || 'Not uploaded',
+        cover_url:      coverUrl  || 'Not uploaded',
+        message:        fullMessage,
+      });
+
+      setProgress(100);
+
+      // Hide form, show success
+      document.getElementById('squad-form').style.display = 'none';
+      const s = document.getElementById('success-screen');
+      s.style.display = 'block';
+      setTimeout(() => s.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+
+    } catch (err) {
+      setProgress(0);
+      showAlert('❌ ' + (err?.text || err?.message || 'Something went wrong. Please try again.'));
+      btn.disabled = false; btn.classList.remove('loading');
+      btn.querySelector('.btn-text').textContent = 'Submit Application 🚀';
+    }
+  });
+</script>
+</body>
+</html>
